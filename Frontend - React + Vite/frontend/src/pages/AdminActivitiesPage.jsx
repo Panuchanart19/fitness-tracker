@@ -44,76 +44,93 @@ const AdminActivitiesPage = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
+      {/* Header */}
       <div>
         <h1 className="page-title">จัดการกิจกรรม 📝</h1>
-        <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">ทั้งหมด {pagination.total} รายการ</p>
+        <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">
+          ทั้งหมด {pagination.total} รายการ
+        </p>
       </div>
 
+      {/* Activity Cards */}
       {loading ? (
         <SkeletonCard count={4} />
       ) : activities.length === 0 ? (
         <EmptyState icon="📝" title="ไม่มีกิจกรรม" />
       ) : (
-        <div className="card overflow-x-auto p-0">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 dark:bg-gray-800/50">
-              <tr>
-                {['กิจกรรม', 'ผู้ใช้', 'เวลา', 'แคลอรี่', 'วันที่', 'ลบ'].map(h => (
-                  <th key={h} className="text-left py-3 px-4 text-gray-500 dark:text-gray-400 font-semibold text-xs uppercase">
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {activities.map((a, i) => (
-                <motion.tr
-                  key={a._id}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: i * 0.03 }}
-                  className="border-t border-gray-50 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+        <div className="space-y-3">
+          {activities.map((a, i) => (
+            <motion.div
+              key={a._id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.05 }}
+              className="card p-4"
+            >
+              <div className="flex items-center justify-between gap-3">
+                {/* Activity Info */}
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="h-10 w-10 rounded-xl bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center text-xl flex-shrink-0">
+                    {TYPE_EMOJI[a.activityType] || '💪'}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-bold text-gray-800 dark:text-gray-200 text-sm">
+                      {a.activityType}
+                    </p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                      👤 {a.user?.username}
+                    </p>
+                    <p className="text-xs text-gray-400 truncate">
+                      {a.user?.email}
+                    </p>
+                    <div className="flex items-center gap-3 mt-1">
+                      <span className="text-xs text-gray-500 dark:text-gray-400">
+                        ⏱️ {a.duration} นาที
+                      </span>
+                      <span className="text-xs text-gray-500 dark:text-gray-400">
+                        🔥 {a.calories} kcal
+                      </span>
+                      <span className="text-xs text-gray-400">
+                        📅 {new Date(a.date).toLocaleDateString('th-TH')}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Delete Button */}
+                <button
+                  onClick={() => setDeleteId(a._id)}
+                  className="flex-shrink-0 p-2.5 rounded-xl bg-red-50 dark:bg-red-900/20 text-red-500 hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors"
                 >
-                  <td className="py-3 px-4">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xl">{TYPE_EMOJI[a.activityType] || '💪'}</span>
-                      <span className="font-semibold text-gray-800 dark:text-gray-200">{a.activityType}</span>
-                    </div>
-                  </td>
-                  <td className="py-3 px-4">
-                    <div>
-                      <p className="font-medium text-gray-700 dark:text-gray-300 text-xs">{a.user?.username}</p>
-                      <p className="text-gray-400 text-xs truncate max-w-[120px]">{a.user?.email}</p>
-                    </div>
-                  </td>
-                  <td className="py-3 px-4 text-gray-600 dark:text-gray-400">{a.duration} นาที</td>
-                  <td className="py-3 px-4 text-gray-600 dark:text-gray-400">{a.calories} kcal</td>
-                  <td className="py-3 px-4 text-gray-500 dark:text-gray-400 text-xs">
-                    {new Date(a.date).toLocaleDateString('th-TH')}
-                  </td>
-                  <td className="py-3 px-4">
-                    <button
-                      onClick={() => setDeleteId(a._id)}
-                      className="p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-red-500 transition-colors"
-                    >
-                      🗑️
-                    </button>
-                  </td>
-                </motion.tr>
-              ))}
-            </tbody>
-          </table>
+                  🗑️
+                </button>
+              </div>
+            </motion.div>
+          ))}
         </div>
       )}
 
+      {/* Pagination */}
       {pagination.pages > 1 && (
-        <div className="flex justify-center gap-2">
-          <button onClick={() => setPage(p => p - 1)} disabled={page === 1} className="btn-secondary py-2 px-4 disabled:opacity-40">← ก่อนหน้า</button>
-          <span className="flex items-center px-4 text-sm text-gray-600 dark:text-gray-400 font-medium">
+        <div className="flex justify-center items-center gap-2 py-2">
+          <button
+            onClick={() => setPage(p => p - 1)}
+            disabled={page === 1}
+            className="btn-secondary py-2 px-4 text-sm disabled:opacity-40"
+          >
+            ← ก่อนหน้า
+          </button>
+          <span className="text-sm text-gray-600 dark:text-gray-400 font-medium px-2">
             {page} / {pagination.pages}
           </span>
-          <button onClick={() => setPage(p => p + 1)} disabled={page === pagination.pages} className="btn-secondary py-2 px-4 disabled:opacity-40">ถัดไป →</button>
+          <button
+            onClick={() => setPage(p => p + 1)}
+            disabled={page === pagination.pages}
+            className="btn-secondary py-2 px-4 text-sm disabled:opacity-40"
+          >
+            ถัดไป →
+          </button>
         </div>
       )}
 
